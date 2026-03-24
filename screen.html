@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SafeGuard – Women Safety Alert System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a12;
+    --surface: #12121e;
+    --card: #1a1a2e;
+    --accent: #e8325a;
+    --accent2: #ff6b6b;
+    --safe: #00e5a0;
+    --warn: #ffb347;
+    --danger: #e8325a;
+    --text: #f0f0f8;
+    --muted: #7a7a9a;
+    --border: rgba(255,255,255,0.07);
+    --glow: rgba(232,50,90,0.35);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(232,50,90,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,50,90,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    background: rgba(10,10,18,0.8);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.7; }
+  }
+
+  .status-badge {
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-badge .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  .status-badge.active { color: var(--safe); border-color: rgba(0,229,160,0.3); }
+  .status-badge.active .dot { background: var(--safe); box-shadow: 0 0 8px var(--safe); }
+
+  main {
+    position: relative;
+    z-index: 5;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 24px;
+  }
+
+  .hero {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 span { color: var(--accent); }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* Main detection card */
+  .detector-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 40px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .detector-card::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,50,90,0.12), transparent 70%);
+    pointer-events: none;
+  }
+
+  /* Visualizer */
+  .visualizer-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 32px;
+  }
+
+  #visualizer {
+    width: 100%;
+    max-width: 700px;
+    height: 80px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+  }
+
+  /* Big mic button */
+  .btn-ring {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 32px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .btn-ring::before, .btn-ring::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    animation: ring-pulse 2s ease-out infinite;
+    opacity: 0;
+  }
+
+  .btn-ring::before {
+    inset: -14px;
+    border: 2px solid rgba(232,50,90,0.3);
+    animation-delay: 0s;
+  }
+
+  .btn-ring::after {
+    inset: -28px;
+    border: 2px solid rgba(232,50,90,0.15);
+    animation-delay: 0.4s;
+  }
+
+  @keyframes ring-pulse {
+    0% { transform: scale(0.9); opacity: 0.6; }
+    100% { transform: scale(1.2); opacity: 0; }
+  }
+
+  #micBtn {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #e8325a, #c0143c);
+    color: white;
+    font-size: 2.4rem;
+    cursor: pointer;
+    box-shadow: 0 0 40px rgba(232,50,90,0.4), 0 4px 24px rgba(0,0,0,0.5);
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    z-index: 1;
+  }
+
+  #micBtn:hover { transform: scale(1.05); box-shadow: 0 0 60px rgba(232,50,90,0.6), 0 4px 24px rgba(0,0,0,0.5); }
+  #micBtn:active { transform: scale(0.97); }
+  #micBtn.listening { background: linear-gradient(135deg, #00e5a0, #00b57a); box-shadow: 0 0 40px rgba(0,229,160,0.4); }
+
+  .mic-label {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 32px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* Detection result */
+  .detection-panel {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+
+  .detection-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .detection-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .detection-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .detection-value.normal { color: var(--safe); }
+  .detection-value.abnormal { color: var(--danger); }
+  .detection-value.idle { color: var(--muted); }
+
+  .confidence-bar-wrap {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .confidence-track {
+    height: 8px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .confidence-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--safe);
+    width: 0%;
+    transition: width 0.5s ease, background 0.3s;
+  }
+
+  .db-meter {
+    text-align: right;
+  }
+
+  .db-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .db-unit {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .stat-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .stat-lbl {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 2px;
+  }
+
+  /* Alert card */
+  .alert-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 32px 40px;
+    margin-bottom: 24px;
+  }
+
+  .alert-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .alert-card h2 span {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: rgba(232,50,90,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-field label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+
+  .form-field input, .form-field select, .form-field textarea {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+    outline: none;
+    width: 100%;
+  }
+
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+    border-color: rgba(232,50,90,0.5);
+  }
+
+  .form-field select option { background: #1a1a2e; }
+  .form-field textarea { resize: vertical; min-height: 80px; }
+
+  .btn-send {
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #e8325a, #c0143c);
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(232,50,90,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn-send:hover { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 8px 30px rgba(232,50,90,0.45); }
+  .btn-send:active { transform: translateY(0); }
+  .btn-send:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* Alert log */
+  .log-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 32px 40px;
+  }
+
+  .log-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .log-count {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--muted);
+    background: rgba(255,255,255,0.05);
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  .log-empty {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  #logList { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+  .log-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    animation: slide-in 0.35s ease;
+  }
+
+  @keyframes slide-in {
+    from { transform: translateY(-8px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .log-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+
+  .log-icon.danger { background: rgba(232,50,90,0.15); }
+  .log-icon.safe { background: rgba(0,229,160,0.1); }
+
+  .log-info { flex: 1; }
+  .log-title { font-weight: 500; font-size: 0.9rem; margin-bottom: 2px; }
+  .log-meta { font-size: 0.75rem; color: var(--muted); }
+
+  .log-badge {
+    font-size: 0.7rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    align-self: center;
+    white-space: nowrap;
+  }
+  .log-badge.sent { background: rgba(0,229,160,0.1); color: var(--safe); border: 1px solid rgba(0,229,160,0.2); }
+  .log-badge.abnormal { background: rgba(232,50,90,0.12); color: var(--accent2); border: 1px solid rgba(232,50,90,0.25); }
+
+  /* ALERT OVERLAY */
+  #alertOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #alertOverlay.show { display: flex; }
+
+  .alert-modal {
+    background: var(--card);
+    border: 1px solid rgba(232,50,90,0.3);
+    border-radius: 24px;
+    padding: 40px;
+    max-width: 420px;
+    width: 90%;
+    text-align: center;
+    animation: modal-pop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 0 80px rgba(232,50,90,0.25);
+  }
+
+  @keyframes modal-pop {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .alert-icon-big {
+    font-size: 3rem;
+    margin-bottom: 16px;
+    animation: shake 0.5s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: rotate(0); }
+    20% { transform: rotate(-8deg); }
+    40% { transform: rotate(8deg); }
+    60% { transform: rotate(-5deg); }
+    80% { transform: rotate(5deg); }
+  }
+
+  .alert-modal h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--accent2);
+    margin-bottom: 10px;
+  }
+
+  .alert-modal p { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; line-height: 1.6; }
+
+  .modal-actions { display: flex; gap: 12px; }
+
+  .btn-modal {
+    flex: 1;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .btn-modal:hover { opacity: 0.85; }
+  .btn-modal.primary { background: linear-gradient(135deg,#e8325a,#c0143c); color: white; }
+  .btn-modal.secondary { background: rgba(255,255,255,0.07); color: var(--text); }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 24px;
+    font-size: 0.9rem;
+    z-index: 2000;
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.35s;
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  @media (max-width: 600px) {
+    header { padding: 16px 20px; }
+    main { padding: 32px 16px; }
+    .detector-card, .alert-card, .log-card { padding: 24px 20px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(3,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    SafeGuard
+  </div>
+  <div class="status-badge" id="headerStatus">
+    <div class="dot"></div>
+    Standby
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Women <span>Safety</span><br/>Alert System</h1>
+    <p>Real-time audio monitoring that detects distress sounds and instantly notifies the nearest police department.</p>
+  </div>
+
+  <!-- Detector Card -->
+  <div class="detector-card">
+    <div class="visualizer-wrap">
+      <canvas id="visualizer"></canvas>
+    </div>
+
+    <div class="btn-ring">
+      <button id="micBtn" title="Start / Stop Monitoring">🎤</button>
+    </div>
+    <div class="mic-label" id="micLabel">Tap to Start Monitoring</div>
+
+    <div class="detection-panel">
+      <div class="detection-row">
+        <div>
+          <div class="detection-label">Detection Status</div>
+          <div class="detection-value idle" id="detectionValue">—  Idle</div>
+        </div>
+        <div class="confidence-bar-wrap">
+          <div class="detection-label">Confidence</div>
+          <div class="confidence-track">
+            <div class="confidence-fill" id="confFill"></div>
+          </div>
+        </div>
+        <div class="db-meter">
+          <div class="detection-label">Volume</div>
+          <span class="db-value" id="dbValue">0</span>
+          <span class="db-unit">dB</span>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val" id="statFreq">—</div>
+          <div class="stat-lbl">Frequency</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statPitch">—</div>
+          <div class="stat-lbl">Pitch Type</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statAlerts">0</div>
+          <div class="stat-lbl">Alerts Sent</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alert Form -->
+  <div class="alert-card">
+    <h2><span>📡</span> Alert Configuration</h2>
+    <div class="form-grid">
+      <div class="form-field">
+        <label>Your Name</label>
+        <input type="text" id="reporterName" placeholder="Enter your name" />
+      </div>
+      <div class="form-field">
+        <label>Your Phone</label>
+        <input type="tel" id="reporterPhone" placeholder="+91 XXXXX XXXXX" />
+      </div>
+      <div class="form-field">
+        <label>Location / Address</label>
+        <input type="text" id="locationField" placeholder="Auto-detected or enter manually" />
+      </div>
+      <div class="form-field">
+        <label>Nearest Police Station</label>
+        <select id="policeStation">
+          <option value="">— Select Station —</option>
+          <option value="Adyar Police Station">Adyar Police Station</option>
+          <option value="Anna Nagar Police Station">Anna Nagar Police Station</option>
+          <option value="Mylapore Police Station">Mylapore Police Station</option>
+          <option value="T. Nagar Police Station">T. Nagar Police Station</option>
+          <option value="Egmore Police Station">Egmore Police Station</option>
+          <option value="Tambaram Police Station">Tambaram Police Station</option>
+          <option value="Velachery Police Station">Velachery Police Station</option>
+          <option value="Perambur Police Station">Perambur Police Station</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-field" style="margin-bottom:16px">
+      <label>Additional Notes</label>
+      <textarea id="notes" placeholder="Any extra details (optional)…"></textarea>
+    </div>
+    <button class="btn-send" id="sendAlertBtn">
+      🚨 Send Emergency Alert to Police
+    </button>
+  </div>
+
+  <!-- Log -->
+  <div class="log-card">
+    <h2>
+      Alert Log
+      <span class="log-count" id="logCount">0 Alerts</span>
+    </h2>
+    <div id="logEmpty" class="log-empty">No alerts sent yet. Monitoring will auto-alert on abnormal detection.</div>
+    <ul id="logList"></ul>
+  </div>
+</main>
+
+<!-- Alert Overlay -->
+<div id="alertOverlay">
+  <div class="alert-modal">
+    <div class="alert-icon-big">🚨</div>
+    <h3>Distress Detected!</h3>
+    <p id="overlayMsg">High-intensity scream detected. Do you want to send an emergency alert to the police immediately?</p>
+    <div class="modal-actions">
+      <button class="btn-modal secondary" onclick="dismissAlert()">Dismiss</button>
+      <button class="btn-modal primary" onclick="confirmAlert()">Send Alert Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+let audioCtx, analyser, micStream, animFrame;
+let isListening = false;
+let alertSentCount = 0;
+let detectionActive = false;
+let alertCooldown = false;
+let currentDetection = 'idle';
+
+// Detection thresholds
+const SCREAM_DB_THRESHOLD = 60;       // dB volume above which we flag
+const SCREAM_FREQ_THRESHOLD = 800;    // Hz – screams are high-pitched
+const ABNORMAL_CONFIDENCE = 72;       // % confidence to trigger alert
+
+// ─── DOM ─────────────────────────────────────────────────────────────────────
+const micBtn        = document.getElementById('micBtn');
+const micLabel      = document.getElementById('micLabel');
+const detectionVal  = document.getElementById('detectionValue');
+const confFill      = document.getElementById('confFill');
+const dbVal         = document.getElementById('dbValue');
+const statFreq      = document.getElementById('statFreq');
+const statPitch     = document.getElementById('statPitch');
+const statAlerts    = document.getElementById('statAlerts');
+const headerStatus  = document.getElementById('headerStatus');
+const sendAlertBtn  = document.getElementById('sendAlertBtn');
+const alertOverlay  = document.getElementById('alertOverlay');
+const logList       = document.getElementById('logList');
+const logEmpty      = document.getElementById('logEmpty');
+const logCount      = document.getElementById('logCount');
+const canvas        = document.getElementById('visualizer');
+const ctx           = canvas.getContext('2d');
+
+// ─── Geolocation ─────────────────────────────────────────────────────────────
+(function getLocation() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      const { latitude: lat, longitude: lon } = pos.coords;
+      document.getElementById('locationField').value = `Lat: ${lat.toFixed(5)}, Lon: ${lon.toFixed(5)}`;
+    }, () => {
+      document.getElementById('locationField').placeholder = 'Location access denied – enter manually';
+    });
+  }
+})();
+
+// ─── Mic toggle ──────────────────────────────────────────────────────────────
+micBtn.addEventListener('click', () => {
+  isListening ? stopMonitoring() : startMonitoring();
+});
+
+async function startMonitoring() {
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    audioCtx  = new (window.AudioContext || window.webkitAudioContext)();
+    analyser  = audioCtx.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0.8;
+
+    const source = audioCtx.createMediaStreamSource(micStream);
+    source.connect(analyser);
+
+    isListening = true;
+    micBtn.classList.add('listening');
+    micBtn.textContent = '⏹';
+    micLabel.textContent = 'Monitoring Active – Listening…';
+    setHeaderStatus(true);
+    loop();
+    showToast('🎙 Monitoring started', '#00e5a0');
+  } catch (e) {
+    showToast('❌ Microphone access denied', '#e8325a');
+  }
+}
+
+function stopMonitoring() {
+  isListening = false;
+  cancelAnimationFrame(animFrame);
+  if (micStream) micStream.getTracks().forEach(t => t.stop());
+  if (audioCtx) audioCtx.close();
+  micBtn.classList.remove('listening');
+  micBtn.textContent = '🎤';
+  micLabel.textContent = 'Tap to Start Monitoring';
+  setHeaderStatus(false);
+  resetDisplay();
+  clearCanvas();
+  showToast('⏹ Monitoring stopped', '#7a7a9a');
+}
+
+// ─── Main analysis loop ───────────────────────────────────────────────────────
+function loop() {
+  if (!isListening) return;
+  animFrame = requestAnimationFrame(loop);
+
+  const bufLen = analyser.frequencyBinCount;
+  const timeData = new Uint8Array(bufLen);
+  const freqData = new Uint8Array(bufLen);
+  analyser.getByteTimeDomainData(timeData);
+  analyser.getByteFrequencyData(freqData);
+
+  drawVisualizer(timeData, freqData);
+
+  // Volume (RMS → dB)
+  let sum = 0;
+  timeData.forEach(v => { const n = (v - 128) / 128; sum += n * n; });
+  const rms = Math.sqrt(sum / bufLen);
+  const db  = rms > 0 ? Math.round(20 * Math.log10(rms) + 100) : 0;
+
+  // Dominant frequency
+  let maxAmp = 0, maxIdx = 0;
+  freqData.forEach((v, i) => { if (v > maxAmp) { maxAmp = v; maxIdx = i; } });
+  const sampleRate = audioCtx.sampleRate;
+  const domFreq = Math.round((maxIdx / bufLen) * (sampleRate / 2));
+
+  // Pitch classification
+  const pitchType = domFreq > 2000 ? 'Very High'
+                  : domFreq > 800  ? 'High'
+                  : domFreq > 300  ? 'Medium'
+                  : 'Low';
+
+  // Scream confidence heuristic
+  const volScore  = Math.min(100, (db / SCREAM_DB_THRESHOLD) * 50);
+  const freqScore = domFreq > SCREAM_FREQ_THRESHOLD ? 50 : (domFreq / SCREAM_FREQ_THRESHOLD) * 30;
+  const confidence = Math.round(Math.min(100, volScore + freqScore));
+
+  // Update UI
+  dbVal.textContent    = db;
+  statFreq.textContent = domFreq + ' Hz';
+  statPitch.textContent = pitchType;
+  confFill.style.width  = confidence + '%';
+
+  const isAbnormal = confidence >= ABNORMAL_CONFIDENCE;
+
+  if (isAbnormal) {
+    currentDetection = 'abnormal';
+    detectionVal.textContent = '⚠ ABNORMAL — Scream Detected';
+    detectionVal.className   = 'detection-value abnormal';
+    confFill.style.background = 'var(--danger)';
+    if (!alertCooldown) triggerAutoAlert(confidence, domFreq, db);
+  } else if (db > 10) {
+    currentDetection = 'normal';
+    detectionVal.textContent = '✓ Normal Sound';
+    detectionVal.className   = 'detection-value normal';
+    confFill.style.background = 'var(--safe)';
+  } else {
+    currentDetection = 'idle';
+    detectionVal.textContent = '— Listening…';
+    detectionVal.className   = 'detection-value idle';
+    confFill.style.background = 'var(--muted)';
+  }
+}
+
+// ─── Canvas visualizer ────────────────────────────────────────────────────────
+function drawVisualizer(timeData, freqData) {
+  const W = canvas.width  = canvas.offsetWidth;
+  const H = canvas.height = canvas.offsetHeight;
+  ctx.clearRect(0, 0, W, H);
+
+  // Waveform
+  ctx.lineWidth   = 2;
+  ctx.strokeStyle = currentDetection === 'abnormal' ? '#e8325a'
+                  : currentDetection === 'normal'   ? '#00e5a0'
+                  : 'rgba(120,120,160,0.6)';
+  ctx.shadowBlur  = currentDetection === 'abnormal' ? 12 : 0;
+  ctx.shadowColor = '#e8325a';
+  ctx.beginPath();
+  const sliceW = W / timeData.length;
+  let x = 0;
+  timeData.forEach((v, i) => {
+    const y = (v / 255) * H;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    x += sliceW;
+  });
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+}
+
+function clearCanvas() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+// ─── Auto alert trigger ───────────────────────────────────────────────────────
+function triggerAutoAlert(confidence, freq, db) {
+  alertCooldown = true;
+  const msg = `High-intensity distress sound detected!\nConfidence: ${confidence}% | Frequency: ${freq} Hz | Volume: ${db} dB\n\nSend an emergency alert to the police?`;
+  document.getElementById('overlayMsg').textContent = msg;
+  alertOverlay.classList.add('show');
+}
+
+function dismissAlert() {
+  alertOverlay.classList.remove('show');
+  setTimeout(() => { alertCooldown = false; }, 15000); // 15 s cooldown
+}
+
+function confirmAlert() {
+  alertOverlay.classList.remove('show');
+  sendAlert(true);
+  setTimeout(() => { alertCooldown = false; }, 30000);
+}
+
+// ─── Manual send ─────────────────────────────────────────────────────────────
+sendAlertBtn.addEventListener('click', () => sendAlert(false));
+
+function sendAlert(isAuto) {
+  const name     = document.getElementById('reporterName').value.trim() || 'Anonymous';
+  const phone    = document.getElementById('reporterPhone').value.trim() || 'N/A';
+  const location = document.getElementById('locationField').value.trim() || 'Unknown';
+  const station  = document.getElementById('policeStation').value || 'General Emergency';
+  const notes    = document.getElementById('notes').value.trim();
+
+  const timestamp = new Date().toLocaleString('en-IN', { hour12: true });
+  const type = isAuto ? currentDetection : 'manual';
+
+  // Simulate sending (real integration would POST to a server / SMS API)
+  const msgBody = [
+    `🚨 EMERGENCY ALERT — SafeGuard System`,
+    `Time: ${timestamp}`,
+    `Reporter: ${name} | Phone: ${phone}`,
+    `Location: ${location}`,
+    `Station: ${station}`,
+    `Trigger: ${isAuto ? 'Auto-detected distress sound' : 'Manual alert'}`,
+    notes ? `Notes: ${notes}` : ''
+  ].filter(Boolean).join('\n');
+
+  console.log('[SafeGuard] Alert dispatched:\n' + msgBody);
+
+  alertSentCount++;
+  statAlerts.textContent = alertSentCount;
+  addLogEntry(name, location, station, timestamp, isAuto);
+  showToast('🚔 Alert sent to ' + station, '#00e5a0');
+}
+
+// ─── Log ─────────────────────────────────────────────────────────────────────
+function addLogEntry(name, location, station, time, isAuto) {
+  logEmpty.style.display = 'none';
+  logCount.textContent   = alertSentCount + ' Alert' + (alertSentCount > 1 ? 's' : '');
+
+  const li = document.createElement('li');
+  li.className = 'log-item';
+  li.innerHTML = `
+    <div class="log-icon ${isAuto ? 'danger' : 'safe'}">${isAuto ? '🚨' : '📡'}</div>
+    <div class="log-info">
+      <div class="log-title">${isAuto ? 'Auto-detected distress alert' : 'Manual alert'} → ${station}</div>
+      <div class="log-meta">${name} · ${location} · ${time}</div>
+    </div>
+    <span class="log-badge ${isAuto ? 'abnormal' : 'sent'}">${isAuto ? 'AUTO' : 'SENT'}</span>
+  `;
+  logList.prepend(li);
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+function resetDisplay() {
+  detectionVal.textContent  = '—  Idle';
+  detectionVal.className    = 'detection-value idle';
+  confFill.style.width      = '0%';
+  dbVal.textContent         = '0';
+  statFreq.textContent      = '—';
+  statPitch.textContent     = '—';
+  currentDetection          = 'idle';
+}
+
+function setHeaderStatus(active) {
+  headerStatus.className   = active ? 'status-badge active' : 'status-badge';
+  headerStatus.querySelector('.dot').style.background = active ? 'var(--safe)' : 'var(--muted)';
+  headerStatus.childNodes[1] && (headerStatus.childNodes[1].textContent = '');
+  headerStatus.lastChild.textContent = active ? ' Live Monitoring' : ' Standby';
+}
+
+let toastTimer;
+function showToast(msg, color = '#f0f0f8') {
+  const toast = document.getElementById('toast');
+  toast.innerHTML = `<span style="color:${color}">●</span> ${msg}`;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
